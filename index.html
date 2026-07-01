@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ranvir's Premium Grocers</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ----------------------------------
+       PREMIUM DESIGN SYSTEM VARIABLES
+    ---------------------------------- */
+    :root {
+      --bg-dark: #0a0810;
+      --bg-gradient: radial-gradient(circle at 50% 30%, #1c152d 0%, #07050a 100%);
+      --accent-gold: #dfb76c;
+      --accent-gold-glow: rgba(223, 183, 108, 0.25);
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.07);
+      --glass-border-hover: rgba(223, 183, 108, 0.3);
+      --text-primary: #f5f5f7;
+      --text-muted: #9a9a9f;
+      --spring-transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      --smooth-transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ----------------------------------
+       RESET & BASE STYLES
+    ---------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-dark);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Scrollbar customization */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-gold);
+    }
+
+    /* ----------------------------------
+       AMBIENT CANVAS PARTICLES
+    ---------------------------------- */
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ----------------------------------
+       WELCOME SPLASH ANIMATION
+    ---------------------------------- */
+    #welcome-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #07050a;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .welcome-brand {
+      font-family: 'Cinzel', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: var(--text-primary);
+      margin-bottom: 15px;
+      opacity: 0;
+      transform: scale(0.9);
+      animation: zoomFadeIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.3s;
+      text-align: center;
+      text-shadow: 0 0 20px var(--accent-gold-glow);
+    }
+
+    .welcome-line {
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      animation: lineExpand 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.5s;
+      margin-bottom: 15px;
+    }
+
+    .welcome-subtitle {
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeInOnly 1s ease forwards 1s;
+    }
+
+    @keyframes zoomFadeIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes lineExpand {
+      to { width: 180px; }
+    }
+    @keyframes fadeInOnly {
+      to { opacity: 1; }
+    }
+
+    /* ----------------------------------
+       APP CONTAINMENT
+    ---------------------------------- */
+    .app-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 600px; /* Mobile first structure */
+      margin: 0 auto;
+      padding: 24px 20px 80px 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .app-ready .app-wrapper {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ----------------------------------
+       PREMIUM HEADER
+    ---------------------------------- */
+    .premium-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .location-badge {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(223, 183, 108, 0.08);
+      border: 1px solid rgba(223, 183, 108, 0.2);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .location-badge svg {
+      width: 10px;
+      height: 10px;
+      fill: var(--accent-gold);
+      margin-right: 6px;
+    }
+
+    .store-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .store-tagline {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* ----------------------------------
+       SEARCH BAR INTERACTION
+    ---------------------------------- */
+    .search-container {
+      position: relative;
+      width: 100%;
+      margin-bottom: 35px;
+    }
+
+    .search-glass {
+      width: 100%;
+      height: 56px;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      padding: 0 24px 0 54px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: var(--smooth-transition);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .search-glass:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 20px var(--accent-gold-glow);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      fill: var(--text-muted);
+      pointer-events: none;
+      transition: var(--smooth-transition);
+    }
+
+    .search-glass:focus + .search-icon {
+      fill: var(--accent-gold);
+    }
+
+    /* ----------------------------------
+       6 CATEGORY CARDS GRID
+    ---------------------------------- */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .category-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: var(--spring-transition);
+      transform-style: preserve-3d;
+      perspective: 800px;
+    }
+
+    /* Ripple Effect Container */
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Hover States (3D scale and lift effect) */
+    .category-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4), 0 0 20px var(--accent-gold-glow);
+    }
+
+    .category-card:active {
+      transform: translateY(-2px) scale(0.97);
+    }
+
+    /* Glow behind the image wrapper */
+    .img-wrapper {
+      width: 100%;
+      aspect-ratio: 1.1;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: var(--spring-transition);
+      z-index: 2;
+    }
+
+    .category-card:hover .img-wrapper img {
+      transform: scale(1.1) translateY(-4px);
+    }
+
+    .category-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .item-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Card Glass Shine */
+    .category-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.05) 50%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      transform: rotate(45deg);
+      transition: transform 0.8s ease;
+      pointer-events: none;
+    }
+
+    .category-card:hover::after {
+      transform: translate(50%, 50%) rotate(45deg);
+    }
+
+    /* Fallback placeholder visual for offline broken images */
+    .offline-placeholder {
+      width: 48px;
+      height: 48px;
+      fill: var(--accent-gold);
+      opacity: 0.5;
+    }
+
+    /* ----------------------------------
+       CATEGORY VIEW SCREEN (MODAL LOOK)
+    ---------------------------------- */
+    .category-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(7, 5, 10, 0.8);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end; /* Slides up beautifully on mobile */
+    }
+
+    .category-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .overlay-panel {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 36px 36px 0 0;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 30px 24px 40px 24px;
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.6);
+      transform: translateY(100%) scale(0.97);
+      transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    }
+
+    .category-overlay.active .overlay-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .panel-header-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .panel-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .panel-icon-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .panel-title-text {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--smooth-transition);
+    }
+
+    .close-btn:hover {
+      background: rgba(223, 183, 108, 0.2);
+      border-color: var(--accent-gold);
+    }
+
+    /* ----------------------------------
+       DOTTED PRICE LIST MENU STYLE
+    ---------------------------------- */
+    .menu-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(15px);
+    }
+
+    /* Stagger item loads in category view */
+    .category-overlay.active .menu-row {
+      animation: menuSlideIn 0.5s ease forwards;
+    }
+
+    @keyframes menuSlideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .menu-item-name {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .menu-dotted-leader {
+      flex-grow: 1;
+      border-bottom: 2px dotted rgba(255, 255, 255, 0.15);
+      margin: 0 12px;
+      position: relative;
+      top: -4px;
+    }
+
+    .menu-item-price {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      white-space: nowrap;
+      text-shadow: 0 0 10px var(--accent-gold-glow);
+    }
+
+    /* ----------------------------------
+       DYNAMIC SEARCH RESULTS OVERLAY
+    ---------------------------------- */
+    .search-results-overlay {
+      position: absolute;
+      top: 145px;
+      left: 0;
+      width: 100%;
+      background: rgba(10, 8, 16, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 28px;
+      border: 1px solid var(--glass-border);
+      min-height: 100px;
+      max-height: 500px;
+      overflow-y: auto;
+      z-index: 100;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: var(--smooth-transition);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .search-results-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .search-result-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+      margin-top: 16px;
+    }
+
+    .search-result-group-title:first-child {
+      margin-top: 0;
+    }
+
+    .no-results-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+
+    /* ----------------------------------
+       FOOTER BRANDING
+    ---------------------------------- */
+    .app-footer {
+      text-align: center;
+      margin-top: 50px;
+      opacity: 0.6;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .footer-gold {
+      color: var(--accent-gold);
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Particles Background Context -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Splendid Custom Initial Loading Animation Overlay -->
+  <div id="welcome-loader">
+    <div class="welcome-brand">RANVIR'S</div>
+    <div class="welcome-line"></div>
+    <div class="welcome-subtitle">Premium Groceries</div>
+  </div>
+
+  <!-- App Structure Container -->
+  <div class="app-wrapper">
+    
+    <!-- Top Brand / Location Info Section -->
+    <header class="premium-header">
+      <div class="location-badge">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        Local Store &bull; India
+      </div>
+      <h1 class="store-title">RANVIR'S</h1>
+      <p class="store-tagline">EPICUREAN SELECTIONS</p>
+    </header>
+
+    <!-- Unified Search Interface Elements -->
+    <div class="search-container">
+      <input type="text" id="search-input" class="search-glass" placeholder="Search curated menu items..." autocomplete="off">
+      <svg class="search-icon" viewBox="0 0 24 24">
+        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+      </svg>
+      
+      <!-- Interactive Dropsearch Modal Inside container -->
+      <div id="search-results" class="search-results-overlay"></div>
+    </div>
+
+    <!-- Main Categories Navigation UI -->
+    <main class="categories-grid" id="main-grid">
+      <!-- Generated Dynamically for Clean State Maintenance -->
+    </main>
+
+    <!-- Fine Aesthetic Base Brand Flag -->
+    <footer class="app-footer">
+      Designed for <span class="footer-gold">Ranvir's Elite Clientele</span>
+    </footer>
+
+  </div>
+
+  <!-- Expanded Section Dynamic Sheet Overlay (Category View Modal) -->
+  <div class="category-overlay" id="category-modal" onclick="closeCategoryModal(event)">
+    <div class="overlay-panel" onclick="event.stopPropagation()">
+      <div class="panel-header">
+        <div class="panel-header-title">
+          <div class="panel-icon-circle" id="modal-title-glow-wrap">
+            <img id="modal-category-icon" src="" alt="Premium Section Icon">
+          </div>
+          <h2 class="panel-title-text" id="modal-category-title">Section View</h2>
+        </div>
+        <button class="close-btn" onclick="closeCategoryModal(event)">&times;</button>
+      </div>
+      <div class="menu-list-container" id="modal-menu-list">
+        <!-- Rendered dynamically as highly accurate aesthetic dotted lines -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Code Operations and Logic Engine -->
+  <script>
+    /* ----------------------------------
+       EPICUREAN DATA CATALOGUE (INDIA)
+    ---------------------------------- */
+    const storeDatabase = {
+      "cold-drinks": {
+        title: "Cold Drinks",
+        img: "https://i.ibb.co/Sw0SJ91d/1782891370268.png",
+        gradient: "radial-gradient(circle, rgba(0, 150, 255, 0.18) 0%, rgba(0, 0, 0, 0) 70%)",
+        items: [
+          { name: "Mazza Small", price: 12 },
+          { name: "Mazza Regular", price: 22 },
+          { name: "Mazza Large", price: 45 },
+          { name: "Sting", price: 22 },
+          { name: "Thums Up Small", price: 22 },
+          { name: "Thums Up Medium", price: 45 }
+        ]
+      },
+      "biscuits": {
+        title: "Biscuits",
+        img: "https://i.ibb.co/q4kS804/1782891562663.png",
+        gradient: "radial-gradient(circle, rgba(235, 150, 50, 0.18) 0%, rgba(0, 0, 0, 0) 70%)",
+        items: [
+          { name: "Parle-G", price: 3 },
+          { name: "Oreo", price: 10 },
+          { name: "Jim Jam", price: 10 }
+        ]
+      },
+      "instant-food": {
+        title: "Instant Food",
+        img: "https://i.ibb.co/R4cBThF6/1782891592186.png",
+        gradient: "radial-gradient(circle, rgba(255, 50, 50, 0.18) 0%, rgba(0, 0, 0, 0) 70%)",
+        items: [
+          { name: "Maggi Small", price: 7 },
+          { name: "Maggi Regular", price: 15 }
+        ]
+      },
+      "personal-care": {
+        title: "Personal Care",
+        img: "https://i.ibb.co/bMGZp4zV/1782891742594.png",
+        gradient: "radial-gradient(circle, rgba(150, 50, 255, 0.18) 0%, rgba(0, 0, 0, 0) 70%)",
+        items: [
+          { name: "Clinic Plus Sachet", price: 1 }
+        ]
+      },
+      "soft-drinks": {
+        title: "Soft Drinks",
+        img: "https://i.ibb.co/HfvPN3Cf/1782891816914.png",
+        gradient: "radial-gradient(circle, rgba(50, 255, 150, 0.18) 0%, rgba(0, 0, 0, 0) 70%)",
+        items: [
+          { name: "Lahori Zeera", price: 12 }
+        ]
+      },
+      "snacks": {
+        title: "Snacks",
+        img: "https://i.ibb.co/bygfDdk/1782891852754.png",
+        gradient: "radial-gradient(circle, rgba(235, 220, 50, 0.18) 0%, rgba(0, 0, 0, 0) 70%)",
+        items: [
+          { name: "Punjabi Tadka", price: 5 },
+          { name: "Kalash Dalmoth", price: 10 },
+          { name: "Bhola Bhunja", price: 10 }
+        ]
+      }
+    };
+
+    /* ----------------------------------
+       AMBIENT SYSTEM PARTICLES
+    ---------------------------------- */
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function handleResize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    class GoldDustParticle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + Math.random() * 50;
+        this.size = Math.random() * 1.8 + 0.4;
+        this.speedY = -(Math.random() * 0.6 + 0.2);
+        this.speedX = Math.sin(Math.random() * 2) * 0.2;
+        this.opacity = Math.random() * 0.4 + 0.15;
+      }
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        if (this.y < 0 || this.x < 0 || this.x > canvas.width) {
+          this.reset();
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(223, 183, 108, ${this.opacity})`;
+        ctx.fill();
+      }
+    }
+
+    // Populate backdrop loop dust
+    for (let i = 0; i < 40; i++) {
+      particles.push(new GoldDustParticle());
+    }
+
+    function renderEngineLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(renderEngineLoop);
+    }
+    renderEngineLoop();
+
+    /* ----------------------------------
+       DASHBOARD BUILD AND INITIALIZATION
+    ---------------------------------- */
+    const mainGrid = document.getElementById('main-grid');
+
+    function buildCategoryDashboard() {
+      mainGrid.innerHTML = '';
+      Object.entries(storeDatabase).forEach(([key, section]) => {
+        const itemQty = section.items.length;
+        const pluralTerm = itemQty === 1 ? 'Item' : 'Items';
+        
+        const card = document.createElement('div');
+        card.className = 'category-card';
+        card.setAttribute('data-category', key);
+        card.innerHTML = `
+          <div class="img-wrapper" style="background: ${section.gradient}">
+            <img src="${section.img}" alt="${section.title}" onerror="handleBrokenImage(this)">
+          </div>
+          <div class="category-title">${section.title}</div>
+          <div class="item-count">${itemQty} ${pluralTerm}</div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          handleCardRipple(e, card);
+          setTimeout(() => {
+            openCategoryModal(key);
+          }, 200);
+        });
+
+        mainGrid.appendChild(card);
+      });
+    }
+
+    /* ----------------------------------
+       ROBUST IMAGE FALLBACK ROUTINE
+    ---------------------------------- */
+    function handleBrokenImage(imgElement) {
+      // Elegant vector symbol substitute to replace unavailable cloud images
+      imgElement.style.display = 'none';
+      const wrapper = imgElement.parentNode;
+      wrapper.innerHTML += `
+        <svg class="offline-placeholder" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+        </svg>
+      `;
+    }
+
+    /* ----------------------------------
+       3D SPRING RIPPLE IMPLEMENTATION
+    ---------------------------------- */
+    function handleCardRipple(event, element) {
+      const existingRipple = element.querySelector('.ripple-effect');
+      if (existingRipple) {
+        existingRipple.remove();
+      }
+
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple-effect';
+      
+      const rect = element.getBoundingClientRect();
+      const diameter = Math.max(rect.width, rect.height);
+      const radius = diameter / 2;
+
+      ripple.style.width = ripple.style.height = `${diameter}px`;
+      ripple.style.left = `${event.clientX - rect.left - radius}px`;
+      ripple.style.top = `${event.clientY - rect.top - radius}px`;
+
+      element.appendChild(ripple);
+    }
+
+    /* ----------------------------------
+       MODAL PANEL MANAGEMENT
+    ---------------------------------- */
+    const modal = document.getElementById('category-modal');
+    const modalTitle = document.getElementById('modal-category-title');
+    const modalIcon = document.getElementById('modal-category-icon');
+    const modalGlowWrap = document.getElementById('modal-title-glow-wrap');
+    const modalMenuList = document.getElementById('modal-menu-list');
+
+    function openCategoryModal(sectionKey) {
+      const section = storeDatabase[sectionKey];
+      if (!section) return;
+
+      modalTitle.innerText = section.title;
+      modalIcon.src = section.img;
+      modalIcon.onerror = function() { handleBrokenImage(modalIcon); };
+      modalGlowWrap.style.background = section.gradient;
+
+      // Populate Menu list dynamically with absolute timing delays
+      modalMenuList.innerHTML = '';
+      section.items.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'menu-row';
+        row.style.animationDelay = `${index * 0.05}s`;
+        row.innerHTML = `
+          <div class="menu-item-name">${item.name}</div>
+          <div class="menu-dotted-leader"></div>
+          <div class="menu-item-price">₹${item.price}</div>
+        `;
+        modalMenuList.appendChild(row);
+      });
+
+      modal.classList.add('active');
+    }
+
+    function closeCategoryModal(e) {
+      modal.classList.remove('active');
+    }
+
+    /* ----------------------------------
+       CURATED REAL-TIME SEARCH ENGINE
+    ---------------------------------- */
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      
+      if (!query) {
+        searchResults.classList.remove('active');
+        return;
+      }
+
+      searchResults.innerHTML = '';
+      let matchesFound = false;
+
+      // Scan deep structures for matching sequences
+      Object.entries(storeDatabase).forEach(([key, section]) => {
+        const matchedProducts = section.items.filter(item => 
+          item.name.toLowerCase().includes(query)
+        );
+
+        if (matchedProducts.length > 0) {
+          matchesFound = true;
+
+          // Group Category Headers in Results
+          const groupTitle = document.createElement('div');
+          groupTitle.className = 'search-result-group-title';
+          groupTitle.innerText = section.title;
+          searchResults.appendChild(groupTitle);
+
+          matchedProducts.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'menu-row';
+            row.style.opacity = 1; // Instant display inside search panel
+            row.style.transform = 'none';
+            row.style.marginBottom = '8px';
+            row.innerHTML = `
+              <div class="menu-item-name">${item.name}</div>
+              <div class="menu-dotted-leader"></div>
+              <div class="menu-item-price">₹${item.price}</div>
+            `;
+            searchResults.appendChild(row);
+          });
+        }
+      });
+
+      if (!matchesFound) {
+        searchResults.innerHTML = `<div class="no-results-msg">No premium items matched "${e.target.value}"</div>`;
+      }
+
+      searchResults.classList.add('active');
+    });
+
+    // Close search box dynamically when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-container')) {
+        searchResults.classList.remove('active');
+      }
+    });
+
+    /* ----------------------------------
+       APP LIFE RUN CYCLE
+    ---------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildCategoryDashboard();
+      
+      // Keep loading splash present briefly for cinematic feel
+      setTimeout(() => {
+        const loader = document.getElementById('welcome-loader');
+        loader.style.opacity = '0';
+        document.body.classList.add('app-ready');
+        
+        setTimeout(() => {
+          loader.style.display = 'none';
+        }, 800);
+      }, 1600);
+    });
+  </script>
+</body>
+</html>
